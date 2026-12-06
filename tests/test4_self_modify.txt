@@ -1,0 +1,6 @@
+; Self-modifying code: overwrites 06 with C0 (HALT)
+00: 20C0
+02: 3006
+04: 21FF
+06: 2111
+08: C000

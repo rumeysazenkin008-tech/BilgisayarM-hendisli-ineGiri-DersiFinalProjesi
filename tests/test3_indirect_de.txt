@@ -1,0 +1,7 @@
+; D and E indirect load/store test
+00: 2090
+02: 2141
+04: E100
+06: D200
+08: F202
+0A: C000
