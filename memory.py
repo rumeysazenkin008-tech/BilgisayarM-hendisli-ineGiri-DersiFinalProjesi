@@ -1,95 +1,82 @@
 HEX_CHARS = set("0123456789ABCDEFabcdef")
 
 
-def is_valid_hex(text: str) -> bool:
-    """Boş olmayan metnin yalnızca geçerli onaltılık karakterlerden oluşup oluşmadığını kontrol eder."""
-    return len(text) > 0 and all(ch in HEX_CHARS for ch in text)
+def is_valid_hex(s: str) -> bool:
+    return len(s) > 0 and all(c in HEX_CHARS for c in s)
 
 
 class Memory:
-    """256 baytlık (00..FF) bellek ve program yükleyici."""
+    def __init__(self):
+        self.cells = [0] * 256
+        self.initial_cells = [0] * 256
 
-    SIZE = 256
+    def read(self, addr: int) -> int:
+        return self.cells[addr & 0xFF]
 
-    def __init__(self) -> None:
-        self.cells: list[int] = [0] * self.SIZE
-        self.initial_cells: list[int] = [0] * self.SIZE
-
-    def _normalize_addr(self, addr: int) -> int:
-        """Adresi 1 baytlık (00..FF) bellek sınırına sarar."""
-        return addr & 0xFF
-
-    def read_byte(self, addr: int) -> int:
-        """Belirtilen adresten (00..FF) 1 baytlık (0..255) değer okur."""
-        return self.cells[self._normalize_addr(addr)] & 0xFF
-
-    def write_byte(self, addr: int, val: int) -> None:
-        """Belirtilen adrese (00..FF) 1 baytlık (0..255) değer yazar."""
-        self.cells[self._normalize_addr(addr)] = val & 0xFF
-
-    def snapshot_initial(self) -> None:
-        """Yükleme tamamlandığında başlangıç bellek durumunu kaydeder."""
-        self.initial_cells = list(self.cells)
+    def write(self, addr: int, val: int) -> None:
+        self.cells[addr & 0xFF] = val & 0xFF
 
     def get_changed_cells(self) -> list[tuple[int, int]]:
-        """Başlangıç durumuna göre değeri değişen (adres, yeni_değer) listesini döndürür."""
-        changed: list[tuple[int, int]] = []
-        for addr in range(self.SIZE):
-            if self.cells[addr] != self.initial_cells[addr]:
-                changed.append((addr, self.cells[addr]))
+        changed = []
+        for i in range(256):
+            if self.cells[i] != self.initial_cells[i]:
+                changed.append((i, self.cells[i]))
         return changed
 
-    def load_program(self, filepath: str) -> tuple[bool, list[str]]:
+    def load_file(self, filepath: str) -> tuple[bool, list[str]]:
         """
-        Program dosyasını okur, tüm satırları doğrular ve belleğe yükler.
-        Hata varsa (False, hatalar_listesi) döner; program çalıştırılmaz.
+        Program dosyasını okur ve belleğe yükler.
+        Hata varsa (False, hata_listesi) döner, program çalıştırılmaz.
         """
-        errors: list[str] = []
-        parsed_items: list[tuple[int, str]] = []
+        errors = []
+        parsed_entries = []
 
         try:
-            with open(filepath, "r", encoding="utf-8") as file:
-                lines = file.readlines()
-        except OSError as exc:
-            return False, [f"File error: {exc}"]
+            with open(filepath, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+        except OSError as e:
+            return False, [f"File error: {e}"]
 
-        for line_no, raw_line in enumerate(lines, start=1):
-            # ';' karakterinden sonraki açıklamayı at ve kenar boşluklarını temizle
-            content = raw_line.split(";", 1)[0].strip()
-            if not content:
+        for line_num, raw_line in enumerate(lines, start=1):
+            # Yorumları (;) temizle
+            code_part = raw_line.split(";", 1)[0].strip()
+            if not code_part:
                 continue
 
-            if ":" not in content:
-                errors.append(f"Line {line_no}: missing : in '{content}'")
+            if ":" not in code_part:
+                errors.append(f"Line {line_num}: missing : in '{code_part}'")
                 continue
 
-            addr_part, val_part = content.split(":", 1)
-            addr_str = addr_part.strip()
-            val_str = val_part.strip()
+            parts = code_part.split(":", 1)
+            addr_str = parts[0].strip()
+            val_str = parts[1].strip()
 
+            # Adres kontrolü (tam 2 hex basamak)
             if len(addr_str) != 2 or not is_valid_hex(addr_str):
-                errors.append(f"Line {line_no}: invalid address in '{content}'")
+                errors.append(f"Line {line_num}: invalid address '{code_part}'")
                 continue
 
+            # Değer kontrolü (2 veya 4 hex basamak)
             if len(val_str) not in (2, 4) or not is_valid_hex(val_str):
-                errors.append(f"Line {line_no}: invalid hex value '{content}'")
+                errors.append(f"Line {line_num}: invalid hex value '{code_part}'")
                 continue
 
             addr = int(addr_str, 16)
-            parsed_items.append((addr, val_str))
+            if len(val_str) == 4 and addr > 0xFE:
+                errors.append(f"Line {line_num}: 2-byte instruction exceeds memory at '{code_part}'")
+                continue
+
+            parsed_entries.append((addr, val_str))
 
         if errors:
             return False, errors
 
-        # Belleği sıfırla ve satırları sırayla yaz
-        self.cells = [0] * self.SIZE
-        for addr, val_str in parsed_items:
+        for addr, val_str in parsed_entries:
             if len(val_str) == 2:
-                self.write_byte(addr, int(val_str, 16))
+                self.cells[addr] = int(val_str, 16)
             else:
-                # 4 hex basamak = 2 bayt komut (yüksek bayt addr, düşük bayt addr+1)
-                self.write_byte(addr, int(val_str[0:2], 16))
-                self.write_byte(addr + 1, int(val_str[2:4], 16))
+                self.cells[addr] = int(val_str[0:2], 16)
+                self.cells[(addr + 1) & 0xFF] = int(val_str[2:4], 16)
 
-        self.snapshot_initial()
+        self.initial_cells = list(self.cells)
         return True, []
