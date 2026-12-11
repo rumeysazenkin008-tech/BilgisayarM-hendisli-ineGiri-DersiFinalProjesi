@@ -162,13 +162,13 @@ class CPU:
             "ir": self.ir,
             "asm": asm,
             "change": change_note,
-def run(self, max_steps: int = MAX_STEPS) -> list[dict]:
+def run(self, memory, max_steps: int = MAX_STEPS) -> list[dict]:
         history: list[dict] = []
         while not self.halted:
             if self.steps >= max_steps:
                 self.halted = True
                 self.stop_reason = f"STEP LIMIT REACHED at PC={self.pc:02X}"
                 break
-            info = self.step()
+            info = self.step(memory)
             history.append(info)
         return history
