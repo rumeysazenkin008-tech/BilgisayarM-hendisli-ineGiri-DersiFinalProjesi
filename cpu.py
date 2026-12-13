@@ -76,8 +76,8 @@ class CPU:
         next_addr = (step_pc + 1) & 0xFF
 
         # (a) PC ve PC+1 adreslerindeki 2 bayti IR'ye al
-        hi = memory.read_byte(step_pc) & 0xFF
-        lo = memory.read_byte(next_addr) & 0xFF
+        hi = memory.read(step_pc) & 0xFF
+        lo = memory.read(next_addr) & 0xFF
         self.ir = (hi << 8) | lo
 
         # (b) PC'ye 2 ekle (1 bayt oldugu icin FE + 2 -> 00)
@@ -162,7 +162,8 @@ class CPU:
             "ir": self.ir,
             "asm": asm,
             "change": change_note,
-def run(self, memory, max_steps: int = MAX_STEPS) -> list[dict]:
+        }
+    def run(self, memory, max_steps: int = MAX_STEPS) -> list[dict]:
         history: list[dict] = []
         while not self.halted:
             if self.steps >= max_steps:
@@ -172,3 +173,34 @@ def run(self, memory, max_steps: int = MAX_STEPS) -> list[dict]:
             info = self.step(memory)
             history.append(info)
         return history
+
+if __name__ == "__main__":
+    from memory import Memory
+
+    mem = Memory()
+    cpu = CPU(start_pc=0x00)
+
+    cpu.registers[0] = 0x00
+    cpu.registers[1] = 0x0F
+    cpu.registers[2] = 0x33
+
+    program = [
+        (0x00, 0x73), (0x01, 0x12),
+        (0x02, 0x84), (0x03, 0x12),
+        (0x04, 0x95), (0x05, 0x12),
+        (0x06, 0xB0), (0x07, 0x0A),
+        (0x08, 0x51), (0x09, 0x12),
+        (0x0A, 0xC0), (0x0B, 0x00),
+    ]
+    for addr, byte_val in program:
+        mem.write(addr, byte_val)
+
+    logs = cpu.run(mem)
+    for item in logs:
+        print(item)
+
+    print("R1 (atlanmalıydı):", hex(cpu.registers[1]))
+    print("R3 (OR):", hex(cpu.registers[3]))
+    print("R4 (AND):", hex(cpu.registers[4]))
+    print("R5 (XOR):", hex(cpu.registers[5]))
+    print("Durma sebebi:", cpu.stop_reason)
