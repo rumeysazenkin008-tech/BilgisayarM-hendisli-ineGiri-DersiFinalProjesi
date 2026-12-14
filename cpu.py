@@ -1,4 +1,18 @@
-    # Rol B - CPU cekirdegi (cpu.py)
+  # Rol B - CPU cekirdegi (cpu.py)
+from memory import Memory
+from float8 import float8_add, float8_to_float, FloatOverflowError
+
+
+def to_signed8(val: int) -> int:
+    val &= 0xFF
+    return val - 256 if val >= 128 else val
+
+
+def rotate_right8(val: int, count: int) -> int:
+    val &= 0xFF
+    count %= 8
+    return ((val >> count) | (val << (8 - count))) & 0xFF
+  
 
 MAX_STEPS = 1000
 
