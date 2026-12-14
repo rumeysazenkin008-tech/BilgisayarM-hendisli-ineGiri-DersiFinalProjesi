@@ -1,3 +1,5 @@
+
+
 import sys
 import argparse
 from memory import Memory, is_valid_hex
@@ -33,18 +35,19 @@ def main():
     cpu = CPU(mem, start_pc=start_pc)
     cpu.run()
 
-    # 1. OUTPUT
-    if cpu.outputs:
-        print("OUTPUT:")
-        for line in cpu.outputs:
-            print(line)
-
-    # 2. TRACE (yalnızca --trace varsa)
+    # 1. TRACE (yalnızca --trace varsa)
     if args.trace:
         print("TRACE:")
         print(f"{'STEP':<5} {'PC':<4} {'IR':<6} {'INSTRUCTION':<22} EFFECT")
         for step, pc, ir, asm, effect in cpu.traces:
-            print(f"{step:<5} {pc:02X}   {ir:04X}   {asm:<22} {effect}")
+            eff_text = effect if effect else ("HALT" if asm.strip().startswith("HALT") else "")
+            print(f"{step:<5} {pc:02X}   {ir:04X}   {asm:<22} {eff_text}")
+
+    # 2. OUTPUT
+    if cpu.outputs:
+        print("OUTPUT:")
+        for line in cpu.outputs:
+            print(line)
 
     # 3. FINAL STATE
     print("FINAL STATE:")

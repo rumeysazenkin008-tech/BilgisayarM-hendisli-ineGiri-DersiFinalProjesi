@@ -1,4 +1,4 @@
-Vole Makinesi Simülatörü (BIL101)
+<!-- Vole Makinesi Simülatörü (BIL101)
 
 İstanbul Sağlık ve Teknoloji Üniversitesi (İSTÜN) Bilgisayar Mühendisliği Bölümü BIL101 Bilgisayar Mühendisliğine Giriş dersi dönem projesi kapsamında geliştirilen Vole makinesi simülatörü.
 
@@ -32,4 +32,9 @@ python vole.py program.txt
 python vole.py program.txt --trace --start 00
 
 Otomatik  
-python tests/run_tests.py
+python tests/run_tests.py -->
+
+
+
+
+
