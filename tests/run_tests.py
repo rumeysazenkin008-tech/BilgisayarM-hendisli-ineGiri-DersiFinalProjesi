@@ -38,6 +38,20 @@ SAMPLES = {
         [],
         "2 error(s) found. Program not run.",
     ),
+     "test7_float_normalize_trunc.txt": (
+        "; Float: truncation (2.5 + 0.125 = 2.5), normalization right/left\n"
+        "00: 216A\n02: 2228\n04: 6312\n06: F303\n08: F300\n"
+        "0A: 2448\n0C: 2548\n0E: 6645\n10: F603\n12: F600\n"
+        "14: 2758\n16: 28CC\n18: 6978\n1A: F903\n1C: F900\n1E: C000\n",
+        [],
+        "2.5\n6A\n1\n58\n0.25\n38",
+    ),
+    "test8_float_overflow.txt": (
+        "; Float overflow: 4.0 + 4.0 = 8.0 -> exponent 4 -> FLOAT OVERFLOW\n"
+        "00: 2178\n02: 2278\n04: 6312\n06: F303\n08: C000\n",
+        ["--trace"],
+        "FLOAT OVERFLOW at PC 04 after 3 steps",
+    ),
 }
 
 

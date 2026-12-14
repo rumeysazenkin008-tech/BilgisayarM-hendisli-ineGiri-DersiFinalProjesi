@@ -1,0 +1,6 @@
+; Float overflow: 4.0 + 4.0 = 8.0 -> exponent 4 -> FLOAT OVERFLOW
+00: 2178
+02: 2278
+04: 6312
+06: F303
+08: C000

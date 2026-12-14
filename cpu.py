@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
     # Rol B - CPU cekirdegi (cpu.py)
 
 MAX_STEPS = 1000
@@ -205,7 +205,6 @@ if __name__ == "__main__":
     print("R4 (AND):", hex(cpu.registers[4]))
     print("R5 (XOR):", hex(cpu.registers[5]))
     print("Durma sebebi:", cpu.stop_reason)
-=======
 from memory import Memory
 from float8 import float8_add, float8_to_float, FloatOverflowError
 
@@ -395,4 +394,4 @@ class CPU:
                 break
 
             self.traces.append((self.steps, current_pc, self.ir, asm, effect))
->>>>>>> origin/main
+
