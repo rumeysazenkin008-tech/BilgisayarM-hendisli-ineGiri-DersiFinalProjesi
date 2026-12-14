@@ -1,0 +1,68 @@
+import os
+import subprocess
+import sys
+
+SAMPLES = {
+    "test1_add.txt": (
+        "; adds 5 and 7, stores the sum at 80\n"
+        "00: 2005\n02: 2107\n04: 5201\n06: 3280\n08: F201\n0A: C000\n",
+        ["--trace"],
+        "12",
+    ),
+    "test2_float_modes.txt": (
+        "00: 2148\n02: 2258\n04: 6312\n06: F303\n08: F300\n"
+        "0A: 2448\n0C: 2569\n0E: F402\n10: F502\n12: 26F6\n14: F601\n16: C000\n",
+        [],
+        "1.5\n5C\nH\ni\n-10",
+    ),
+    "test3_indirect_de.txt": (
+        "; D and E indirect load/store test\n"
+        "00: 2090\n02: 2141\n04: E100\n06: D200\n08: F202\n0A: C000\n",
+        [],
+        "A",
+    ),
+    "test4_self_modify.txt": (
+        "; Self-modifying code: overwrites 06 with C0 (HALT)\n"
+        "00: 20C0\n02: 3006\n04: 21FF\n06: 2111\n08: C000\n",
+        ["--trace"],
+        "HALT at PC 06",
+    ),
+    "test5_overflow_step.txt": (
+        "; Signed overflow (127 + 1 = -128)\n"
+        "00: 207F\n02: 2101\n04: 5201\n06: F201\n08: C000\n",
+        ["--trace"],
+        "-128",
+    ),
+    "test6_errors.txt": (
+        "00: 2005\n04: 52G1\n06 3280\n08: C000\n",
+        [],
+        "2 error(s) found. Program not run.",
+    ),
+}
+
+
+def run_all():
+    os.makedirs("tests", exist_ok=True)
+    passed = 0
+    for name, (content, flags, expected_sub) in SAMPLES.items():
+        path = os.path.join("tests", name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+
+        res = subprocess.run(
+            [sys.executable, "vole.py", path] + flags,
+            capture_output=True,
+            text=True,
+        )
+        combined = res.stdout + res.stderr
+        if expected_sub in combined:
+            print(f"[PASS] {name}")
+            passed += 1
+        else:
+            print(f"[FAIL] {name}\nOutput:\n{combined}")
+
+    print(f"\nResult: {passed}/{len(SAMPLES)} tests passed.")
+
+
+if __name__ == "__main__":
+    run_all()
