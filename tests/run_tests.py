@@ -52,6 +52,36 @@ SAMPLES = {
         ["--trace"],
         "FLOAT OVERFLOW at PC 04 after 3 steps",
     ),
+    "test_role_a1_mem_io.txt": (
+        "; Role A Test 1: 1/2/3 load-store, 1-byte data, and F output modes (X=0,1,2,3)\n"
+        "00: 1180\n"          # R1 <- [80] (0x4D = 77 = 'M')
+        "02: 3181\n"          # [81] <- R1
+        "04: 1281\n"          # R2 <- [81]
+        "06: F200\n"          # OUTPUT Hex: 4D
+        "08: F201\n"          # OUTPUT Signed: 77
+        "0A: F202\n"          # OUTPUT ASCII: M
+        "0C: 1382\n"          # R3 <- [82] (0xF8 = -8)
+        "0E: F301\n"          # OUTPUT Signed: -8
+        "10: 1483\n"          # R4 <- [83] (0x58 = 1.0 float8)
+        "12: F403\n"          # OUTPUT Float8: 1
+        "14: C000\n"          # HALT
+        "80: 4D\n"            # 1-byte data
+        "82: F8\n"            # 1-byte signed negative data (-8)
+        "83: 58\n",           # 1-byte float8 data (1.0)
+        [],
+        "4D\n77\nM\n-8\n1",
+    ),
+    "test_role_a2_start_wrap_de.txt": (
+        "; Role A Test 2: --start XY, PC wrap-around (FE -> 00), D/E indirect access\n"
+        "00: 224B\n"          # R2 <- 0x4B ('K')
+        "02: E201\n"          # [R1] yani [95] <- R2
+        "04: D301\n"          # R3 <- [R1] yani [95]
+        "06: F302\n"          # OUTPUT ASCII: K
+        "08: C000\n"          # HALT
+        "FE: 2195\n",         # --start FE ile baslar: R1 <- 0x95, sonraki PC = 00 olur
+        ["--start", "FE"],
+        "K",
+    ),
 }
 
 

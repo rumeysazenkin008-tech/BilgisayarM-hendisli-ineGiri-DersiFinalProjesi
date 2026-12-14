@@ -1,0 +1,7 @@
+; Role A Test 2: --start XY, PC wrap-around (FE -> 00), D/E indirect access
+00: 224B
+02: E201
+04: D301
+06: F302
+08: C000
+FE: 2195
