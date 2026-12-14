@@ -1,0 +1,6 @@
+; Rol A Test 2: Yukleyici (loader) coklu hata yakalama testi
+00: 200A
+02 2105         ; Hata 1 (Satir 3): ':' eksik
+04: 5201
+06: 32ZZ        ; Hata 2 (Satir 5): gecersiz hex karakteri ('ZZ')
+08: C000
