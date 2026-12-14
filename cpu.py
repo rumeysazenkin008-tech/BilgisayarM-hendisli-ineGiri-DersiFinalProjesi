@@ -174,52 +174,6 @@ class CPU:
             history.append(info)
         return history
 
-if __name__ == "__main__":
-    from memory import Memory
-
-    mem = Memory()
-    cpu = CPU(start_pc=0x00)
-
-    cpu.registers[0] = 0x00
-    cpu.registers[1] = 0x0F
-    cpu.registers[2] = 0x33
-
-    program = [
-        (0x00, 0x73), (0x01, 0x12),
-        (0x02, 0x84), (0x03, 0x12),
-        (0x04, 0x95), (0x05, 0x12),
-        (0x06, 0xB0), (0x07, 0x0A),
-        (0x08, 0x51), (0x09, 0x12),
-        (0x0A, 0xC0), (0x0B, 0x00),
-    ]
-    for addr, byte_val in program:
-        mem.write(addr, byte_val)
-
-    logs = cpu.run(mem)
-    for item in logs:
-        print(item)
-
-    print("R1 (atlanmalıydı):", hex(cpu.registers[1]))
-    print("R3 (OR):", hex(cpu.registers[3]))
-    print("R4 (AND):", hex(cpu.registers[4]))
-    print("R5 (XOR):", hex(cpu.registers[5]))
-    print("Durma sebebi:", cpu.stop_reason)
-
-from memory import Memory
-from float8 import float8_add, float8_to_float, FloatOverflowError
-
-
-def to_signed8(val: int) -> int:
-    val &= 0xFF
-    return val - 256 if val >= 128 else val
-
-
-def rotate_right8(val: int, count: int) -> int:
-    val &= 0xFF
-    count %= 8
-    return ((val >> count) | (val << (8 - count))) & 0xFF
-
-
 class CPU:
     MAX_STEPS = 1000
 
