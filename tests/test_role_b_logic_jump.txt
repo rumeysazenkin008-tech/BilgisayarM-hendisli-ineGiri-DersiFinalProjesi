@@ -1,9 +1,10 @@
-00: 200F   ; R0 <- 0x0F
-02: 210F   ; R1 <- 0x0F
-04: 2233   ; R2 <- 0x33
-06: 7312   ; R3 <- R1 OR R2 (0x3F)
-08: 8412   ; R4 <- R1 AND R2 (0x03)
-0A: 9512   ; R5 <- R1 XOR R2 (0x3C)
-0C: B010   ; R0 == R0 ise PC = 0x10 (0E atlanir)
-0E: 2112   ; R1 <- 0x12 (atlanmali)
-10: C000   ; HALT
+; Role B Test: logic ops (OR/AND/XOR) and jump
+00: 200F
+02: 210F
+04: 2233
+06: 7312
+08: 8412
+0A: 9512
+0C: B010
+0E: 2112
+10: C000
