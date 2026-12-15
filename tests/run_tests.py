@@ -96,6 +96,15 @@ SAMPLES = {
         [],
         "HALT",
     ),
+    "test_role_b_add_twos.txt": (
+        "; Role B Test: two's complement ADD with overflow\n"
+        "00: 207F\n"
+        "02: 2101\n"
+        "04: 5201\n"
+        "06: C000\n",
+        [],
+        "HALT",
+    ),
 }
 
 
