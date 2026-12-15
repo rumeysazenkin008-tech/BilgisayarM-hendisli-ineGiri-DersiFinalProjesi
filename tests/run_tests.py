@@ -82,6 +82,20 @@ SAMPLES = {
         ["--start", "FE"],
         "K",
     ),
+    "test_role_b_logic_jump.txt": (
+        "; Role B Test: logic ops (OR/AND/XOR) and jump\n"
+        "00: 200F\n"
+        "02: 210F\n"
+        "04: 2233\n"
+        "06: 7312\n"
+        "08: 8412\n"
+        "0A: 9512\n"
+        "0C: B010\n"
+        "0E: 2112\n"
+        "10: C000\n",
+        [],
+        "HALT",
+    ),
 }
 
 
