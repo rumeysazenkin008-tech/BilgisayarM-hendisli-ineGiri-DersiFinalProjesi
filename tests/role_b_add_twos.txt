@@ -1,0 +1,4 @@
+00: 207F ; R0 <- 7F (127)
+02: 2101 ; R1 <- 01 (1)
+04: 5201 ; R2 <- R0 + R1 (80 -> ikiye tumleyende -128, tasma var)
+06: C000 ; HALT
