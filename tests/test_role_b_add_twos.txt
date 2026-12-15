@@ -1,0 +1,5 @@
+; Role B Test: two's complement ADD with overflow
+00: 207F
+02: 2101
+04: 5201
+06: C000
